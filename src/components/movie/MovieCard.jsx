@@ -34,7 +34,7 @@ const MovieCard = ({
   return (
     <Link 
       to={`/movie/${id}`}
-      className={`group block ${className}`}
+      className={`group block ${className} cursor-pointer`}
     >
       <div className={`relative bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-105 ${cardSizes[size]}`}>
         {/* Image */}
@@ -113,8 +113,8 @@ export const FeaturedMovieCard = ({ movie, className = '' }) => {
   const { id, title, backdrop_path, overview, vote_average, release_date } = movie;
   
   return (
-    <Link to={`/movie/${id}`} className={`block ${className}`}>
-      <div className="relative h-96 rounded-2xl overflow-hidden shadow-2xl group cursor-pointer">
+    <Link to={`/movie/${id}`} className={`block ${className} cursor-pointer`}>
+      <div className="relative h-96 rounded-2xl overflow-hidden shadow-2xl group">
         <img
           src={getBackdropUrl(backdrop_path, 'LARGE')}
           alt={title}

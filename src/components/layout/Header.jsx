@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Menu, X, Film, Star, Calendar, TrendingUp } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navigation = [
     { name: 'Home', href: ROUTES.HOME, icon: Film },
@@ -20,6 +22,25 @@ const Header = () => {
       return location.pathname === '/';
     }
     return location.pathname.startsWith(href);
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+      setIsSearchOpen(false);
+      setSearchTerm('');
+    }
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleSearchKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      handleSearch(e);
+    }
   };
 
   return (
@@ -107,21 +128,25 @@ const Header = () => {
       {isSearchOpen && (
         <div className="absolute top-full left-0 right-0 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-lg z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center space-x-4">
+            <form onSubmit={handleSearch} className="flex items-center space-x-4">
               <Search className="w-5 h-5 text-gray-400" />
               <input
                 type="text"
+                value={searchTerm}
+                onChange={handleSearchInputChange}
+                onKeyPress={handleSearchKeyPress}
                 placeholder="Search movies, TV shows, people..."
                 className="flex-1 bg-transparent border-none outline-none text-gray-900 placeholder-gray-500"
                 autoFocus
               />
               <button
+                type="button"
                 onClick={() => setIsSearchOpen(false)}
                 className="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
               >
                 <X className="w-5 h-5" />
               </button>
-            </div>
+            </form>
           </div>
         </div>
       )}

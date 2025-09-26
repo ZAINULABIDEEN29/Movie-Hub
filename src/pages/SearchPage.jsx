@@ -37,6 +37,14 @@ const SearchPage = () => {
     setCurrentPage(1);
   };
 
+  // Handle initial search from URL
+  React.useEffect(() => {
+    const urlQuery = searchParams.get('q');
+    if (urlQuery && urlQuery !== searchTerm) {
+      setSearchTerm(urlQuery);
+    }
+  }, [searchParams, searchTerm]);
+
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
