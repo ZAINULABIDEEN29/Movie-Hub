@@ -23,6 +23,18 @@ const SearchPage = () => {
     enabled: debouncedSearchTerm.length >= 2
   });
 
+  // Debug logging
+  React.useEffect(() => {
+    console.log('Search Debug:', {
+      searchTerm,
+      debouncedSearchTerm,
+      searchData,
+      searchLoading,
+      searchError,
+      currentPage
+    });
+  }, [searchTerm, debouncedSearchTerm, searchData, searchLoading, searchError, currentPage]);
+
   // Update URL when search term changes
   React.useEffect(() => {
     if (debouncedSearchTerm) {
@@ -44,6 +56,11 @@ const SearchPage = () => {
       setSearchTerm(urlQuery);
     }
   }, [searchParams, searchTerm]);
+
+  // Test search function
+  const testSearch = () => {
+    setSearchTerm('batman');
+  };
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
@@ -71,6 +88,24 @@ const SearchPage = () => {
           className="max-w-2xl"
           autoFocus
         />
+        
+        {/* Debug Info */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-4 p-4 bg-black/20 rounded-lg text-white text-sm">
+            <p><strong>Debug Info:</strong></p>
+            <p>Search Term: "{searchTerm}"</p>
+            <p>Debounced Term: "{debouncedSearchTerm}"</p>
+            <p>Loading: {searchLoading ? 'Yes' : 'No'}</p>
+            <p>Error: {searchError ? 'Yes' : 'No'}</p>
+            <p>Results: {searchData?.results?.length || 0} movies</p>
+            <button 
+              onClick={testSearch}
+              className="mt-2 px-3 py-1 bg-red-600 text-white rounded text-xs"
+            >
+              Test Search "batman"
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Search Results */}
@@ -98,6 +133,17 @@ const SearchPage = () => {
       {searchError && (
         <div className="mb-8">
           <APIError error={searchError} onRetry={refetchSearch} />
+          {/* Additional error details for debugging */}
+          <div className="mt-4 p-4 bg-red-900/20 border border-red-500/30 rounded-lg">
+            <p className="text-red-300 text-sm">
+              <strong>Error Details:</strong> {searchError?.message || 'Unknown error'}
+            </p>
+            {searchError?.response?.data && (
+              <pre className="mt-2 text-xs text-red-200 overflow-auto">
+                {JSON.stringify(searchError.response.data, null, 2)}
+              </pre>
+            )}
+          </div>
         </div>
       )}
 

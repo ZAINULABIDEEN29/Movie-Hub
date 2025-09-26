@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useDiscoverMovies, useGenres } from '../hooks/useMovies';
+import { useLocation } from 'react-router-dom';
+import { useDiscoverMovies, usePopularMovies, useTopRatedMovies, useUpcomingMovies, useGenres } from '../hooks/useMovies';
 import MovieGrid from '../components/movie/MovieGrid';
 import { AdvancedSearchBar } from '../components/movie/SearchBar';
 import { PageLoader } from '../components/ui/LoadingSpinner';
@@ -7,24 +8,72 @@ import { APIError } from '../components/ui/ErrorMessage';
 import { formatGenres } from '../utils/formatters';
 
 const MoviesPage = () => {
+  const location = useLocation();
   const [filters, setFilters] = useState({
     page: 1,
     sort_by: 'popularity.desc'
   });
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Fetch movies and genres
+  // Determine which hook to use based on current route
+  const getRouteInfo = () => {
+    const path = location.pathname;
+    switch (path) {
+      case '/popular':
+        return { type: 'popular', title: 'Popular Movies', description: 'The most popular movies right now' };
+      case '/top-rated':
+        return { type: 'top-rated', title: 'Top Rated Movies', description: 'Highest rated movies of all time' };
+      case '/upcoming':
+        return { type: 'upcoming', title: 'Upcoming Movies', description: 'Movies coming to theaters soon' };
+      case '/movies':
+        return { type: 'discover', title: 'All Movies', description: 'Discover thousands of movies from our comprehensive database' };
+      default:
+        return { type: 'discover', title: 'Movies', description: 'Discover movies from our comprehensive database' };
+    }
+  };
+
+  const routeInfo = getRouteInfo();
+  const currentPage = filters.page || 1;
+
+  // Use different hooks based on route
+  const discoverQuery = useDiscoverMovies(filters, { enabled: routeInfo.type === 'discover' });
+  const popularQuery = usePopularMovies(currentPage, { enabled: routeInfo.type === 'popular' });
+  const topRatedQuery = useTopRatedMovies(currentPage, { enabled: routeInfo.type === 'top-rated' });
+  const upcomingQuery = useUpcomingMovies(currentPage, { enabled: routeInfo.type === 'upcoming' });
+
+  // Get the active query based on route
+  const getActiveQuery = () => {
+    switch (routeInfo.type) {
+      case 'popular':
+        return popularQuery;
+      case 'top-rated':
+        return topRatedQuery;
+      case 'upcoming':
+        return upcomingQuery;
+      default:
+        return discoverQuery;
+    }
+  };
+
   const {
     data: moviesData,
     isLoading: moviesLoading,
     error: moviesError,
     refetch: refetchMovies
-  } = useDiscoverMovies(filters);
+  } = getActiveQuery();
 
   const {
     data: genresData,
     isLoading: genresLoading
   } = useGenres();
+
+  // Reset page when route changes
+  React.useEffect(() => {
+    setFilters(prev => ({
+      ...prev,
+      page: 1
+    }));
+  }, [location.pathname]);
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -44,10 +93,18 @@ const MoviesPage = () => {
   };
 
   const handlePageChange = (newPage) => {
-    setFilters(prev => ({
-      ...prev,
-      page: newPage
-    }));
+    if (routeInfo.type === 'discover') {
+      setFilters(prev => ({
+        ...prev,
+        page: newPage
+      }));
+    } else {
+      // For other routes, we need to trigger a refetch with new page
+      setFilters(prev => ({
+        ...prev,
+        page: newPage
+      }));
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -64,27 +121,28 @@ const MoviesPage = () => {
   }
 
   const totalPages = moviesData?.total_pages || 1;
-  const currentPage = filters.page || 1;
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div key={location.pathname} className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-white mb-4">Movies</h1>
+        <h1 className="text-4xl font-bold text-white mb-4">{routeInfo.title}</h1>
         <p className="text-gray-300 text-lg">
-          Discover thousands of movies from our comprehensive database
+          {routeInfo.description}
         </p>
       </div>
 
-      {/* Search and Filters */}
-      <div className="mb-8">
-        <AdvancedSearchBar
-          onSearch={handleSearch}
-          onFilterChange={handleFilterChange}
-          filters={filters}
-          className="mb-6"
-        />
-      </div>
+      {/* Search and Filters - Only show for discover route */}
+      {routeInfo.type === 'discover' && (
+        <div className="mb-8">
+          <AdvancedSearchBar
+            onSearch={handleSearch}
+            onFilterChange={handleFilterChange}
+            filters={filters}
+            className="mb-6"
+          />
+        </div>
+      )}
 
       {/* Results Info */}
       {moviesData && (

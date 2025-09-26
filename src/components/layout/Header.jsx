@@ -21,6 +21,10 @@ const Header = () => {
     if (href === ROUTES.HOME) {
       return location.pathname === '/';
     }
+    // Exact match for category routes
+    if (href === '/popular' || href === '/top-rated' || href === '/upcoming') {
+      return location.pathname === href;
+    }
     return location.pathname.startsWith(href);
   };
 
@@ -69,6 +73,10 @@ const Header = () => {
                       ? 'text-red-400 bg-red-400/10'
                       : 'text-white hover:text-red-400 hover:bg-white/10'
                   }`}
+                  onClick={() => {
+                    console.log('Navigating to:', item.href);
+                    setIsMenuOpen(false);
+                  }}
                 >
                   <Icon className="w-4 h-4" />
                   <span>{item.name}</span>

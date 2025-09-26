@@ -13,7 +13,9 @@ const SearchBar = ({
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   React.useEffect(() => {
-    onSearch(debouncedSearchTerm);
+    if (debouncedSearchTerm) {
+      onSearch(debouncedSearchTerm);
+    }
   }, [debouncedSearchTerm, onSearch]);
 
   const handleClear = () => {
@@ -37,7 +39,7 @@ const SearchBar = ({
           onChange={handleInputChange}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="block w-full text-black pl-10 pr-10 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors duration-200"
+          className="block w-full text-gray-900 pl-10 pr-10 py-3 border-2 border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors duration-200 shadow-sm"
         />
         
         {showClearButton && searchTerm && (
@@ -76,7 +78,9 @@ export const AdvancedSearchBar = ({
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   React.useEffect(() => {
-    onSearch(debouncedSearchTerm);
+    if (debouncedSearchTerm) {
+      onSearch(debouncedSearchTerm);
+    }
   }, [debouncedSearchTerm, onSearch]);
 
   const handleFilterChange = (key, value) => {
@@ -84,7 +88,7 @@ export const AdvancedSearchBar = ({
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow-lg p-4 ${className}`}>
+    <div className={`bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-4 border border-gray-200 ${className}`}>
       <div className="flex flex-col lg:flex-row gap-4">
         {/* Search Input */}
         <div className="flex-1">
@@ -98,7 +102,7 @@ export const AdvancedSearchBar = ({
         {/* Filter Toggle */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors duration-200 whitespace-nowrap"
+          className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 whitespace-nowrap border border-gray-300"
         >
           Filters {isExpanded ? '▲' : '▼'}
         </button>
@@ -116,7 +120,7 @@ export const AdvancedSearchBar = ({
               <select
                 value={filters.year || ''}
                 onChange={(e) => handleFilterChange('year', e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="block w-full px-3 py-2 border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 bg-white text-gray-900 shadow-sm"
               >
                 <option value="">Any Year</option>
                 {Array.from({ length: 30 }, (_, i) => {
@@ -138,7 +142,7 @@ export const AdvancedSearchBar = ({
               <select
                 value={filters.genre || ''}
                 onChange={(e) => handleFilterChange('genre', e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="block w-full px-3 py-2 border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 bg-white text-gray-900 shadow-sm"
               >
                 <option value="">Any Genre</option>
                 <option value="28">Action</option>
@@ -159,7 +163,7 @@ export const AdvancedSearchBar = ({
               <select
                 value={filters.sortBy || 'popularity.desc'}
                 onChange={(e) => handleFilterChange('sortBy', e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="block w-full px-3 py-2 border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 bg-white text-gray-900 shadow-sm"
               >
                 <option value="popularity.desc">Most Popular</option>
                 <option value="vote_average.desc">Highest Rated</option>
