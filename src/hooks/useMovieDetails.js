@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { movieService } from '../services/movieService';
 import { QUERY_KEYS } from '../constants/api';
 
-// Hook for movie details
+
 export const useMovieDetails = (movieId, options = {}) => {
   return useQuery({
     queryKey: [QUERY_KEYS.MOVIE_DETAILS, movieId],

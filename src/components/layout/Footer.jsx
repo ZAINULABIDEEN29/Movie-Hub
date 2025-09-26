@@ -91,7 +91,7 @@ const Footer = () => {
             <div className="flex items-center space-x-1 text-gray-300 text-sm">
               <span>Made with</span>
               <Heart className="w-4 h-4 text-red-500 fill-current" />
-              <span>using React & TMDB API</span>
+              <span>Zain Ul Abideen</span>
             </div>
           </div>
         </div>
