@@ -1,0 +1,179 @@
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useSearchMovies } from '../hooks/useMovies';
+import MovieGrid from '../components/movie/MovieGrid';
+import  SearchBar  from '../components/movie/SearchBar';
+import { PageLoader } from '../components/ui/LoadingSpinner';
+import { APIError } from '../components/ui/ErrorMessage';
+import { useDebounce } from '../hooks/useDebounce';
+
+const SearchPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+  const {
+    data: searchData,
+    isLoading: searchLoading,
+    error: searchError,
+    refetch: refetchSearch
+  } = useSearchMovies(debouncedSearchTerm, currentPage, {
+    enabled: debouncedSearchTerm.length >= 2
+  });
+
+  // Update URL when search term changes
+  React.useEffect(() => {
+    if (debouncedSearchTerm) {
+      setSearchParams({ q: debouncedSearchTerm, page: currentPage });
+    } else {
+      setSearchParams({});
+    }
+  }, [debouncedSearchTerm, currentPage, setSearchParams]);
+
+  const handleSearch = (query) => {
+    setSearchTerm(query);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const totalPages = searchData?.total_pages || 0;
+  const totalResults = searchData?.total_results || 0;
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold text-white mb-4">Search Movies</h1>
+        <p className="text-gray-300 text-lg">
+          Find your favorite movies from our vast collection
+        </p>
+      </div>
+
+      {/* Search Bar */}
+      <div className="mb-8">
+        <SearchBar
+          onSearch={handleSearch}
+          placeholder="Search for movies..."
+          className="max-w-2xl"
+          autoFocus
+        />
+      </div>
+
+      {/* Search Results */}
+      {debouncedSearchTerm && (
+        <div className="mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-white">
+                Search Results for "{debouncedSearchTerm}"
+              </h2>
+              <p className="text-gray-300">
+                {totalResults > 0 ? `${totalResults.toLocaleString()} movies found` : 'No movies found'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {searchLoading && debouncedSearchTerm.length >= 2 && (
+        <PageLoader text="Searching movies..." />
+      )}
+
+      {/* Error State */}
+      {searchError && (
+        <div className="mb-8">
+          <APIError error={searchError} onRetry={refetchSearch} />
+        </div>
+      )}
+
+      {/* No Search Query */}
+      {!debouncedSearchTerm && (
+        <div className="text-center py-12">
+          <div className="text-gray-400 mb-4">
+            <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <h3 className="text-xl font-medium text-white mb-2">Start your search</h3>
+            <p className="text-gray-400">Enter a movie title to begin searching</p>
+          </div>
+        </div>
+      )}
+
+      {/* Search Results */}
+      {debouncedSearchTerm && debouncedSearchTerm.length >= 2 && (
+        <>
+          <MovieGrid
+            movies={searchData?.results}
+            loading={searchLoading}
+            error={searchError}
+            onRetry={refetchSearch}
+            className="mb-8"
+          />
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex justify-center items-center space-x-2 mt-8">
+              {/* Previous Button */}
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              >
+                Previous
+              </button>
+
+              {/* Page Numbers */}
+              <div className="flex space-x-2">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  const pageNum = Math.max(1, currentPage - 2) + i;
+                  if (pageNum > totalPages) return null;
+                  
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`px-4 py-2 rounded-lg transition-colors duration-200 ${
+                        pageNum === currentPage
+                          ? 'bg-red-600 text-white'
+                          : 'bg-white/10 hover:bg-white/20 text-white'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Next Button */}
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Search Suggestions */}
+      {debouncedSearchTerm && debouncedSearchTerm.length < 2 && (
+        <div className="text-center py-8">
+          <p className="text-gray-400">
+            Please enter at least 2 characters to search
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SearchPage;
